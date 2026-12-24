@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="55%" stop-color="#1e40af"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="domeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <circle cx="150" cy="110" r="170" fill="#ffffff" fill-opacity="0.06"/>
+
+  <rect x="64" y="92" width="384" height="328" rx="46" fill="#ffffff" fill-opacity="0.11" stroke="#ffffff" stroke-opacity="0.26" stroke-width="4"/>
+
+  <path d="M126 154h92l48-26c10-5 20 2 16 12l-16 26h48c10 0 18 7 18 15s-8 15-18 15h-48l16 26c4 10-6 17-16 12l-48-26h-92c-9 0-16-7-16-16v-22c0-9 7-16 16-16z" fill="#99f6e4" fill-opacity="0.92" transform="translate(12 -14) scale(0.72)"/>
+
+  <circle cx="242" cy="222" r="15" fill="none" stroke="#ffffff" stroke-width="11"/>
+  <path d="M132 326c0-58 49-100 110-100s110 42 110 100H132z" fill="url(#domeGrad)"/>
+  <path d="M168 296c12-26 36-44 64-48" fill="none" stroke="#93c5fd" stroke-width="10" stroke-linecap="round" stroke-opacity="0.75"/>
+  <rect x="112" y="334" width="260" height="24" rx="12" fill="#f8fafc"/>
+
+  <rect x="304" y="266" width="124" height="128" rx="28" fill="url(#badgeGrad)" stroke="#1e3a8a" stroke-width="10"/>
+  <line x1="340" y1="306" x2="366" y2="306" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <line x1="353" y1="293" x2="353" y2="319" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <line x1="382" y1="306" x2="404" y2="306" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <line x1="340" y1="348" x2="402" y2="348" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <line x1="340" y1="366" x2="402" y2="366" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "기내식 카운터",
+  "short_name": "기내식카운터",
+  "description": "오프라인 기내식 탑재량 카운팅 및 앞·뒤 갤리 배분표",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

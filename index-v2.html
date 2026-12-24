@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>기내식 카운터</title>
+  <style>
+    :root {
+      --s1-bg: #f0f7ff;
+      --s1-border: #bfdbfe;
+      --s1-header: #dbeafe;
+      --s1-accent: #1d4ed8;
+      --s1-tray-header: #e0f2fe;
+      --s1-tray-accent: #0369a1;
+
+      --s2-bg: #f0fdf9;
+      --s2-border: #bbf7d0;
+      --s2-header: #d1fae5;
+      --s2-accent: #047857;
+      --s2-tray-header: #ccfbf1;
+      --s2-tray-accent: #0f766e;
+
+      --spml-bg: #fffbeb;
+      --spml-border: #fde68a;
+      --spml-header: #fef3c7;
+      --spml-accent: #b45309;
+
+      --dist-bg: #f5f3ff;
+      --dist-border: #ddd6fe;
+      --dist-header: #ede9fe;
+      --dist-accent: #5b21b6;
+
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --danger: #dc2626;
+      --plus: #15803d;
+      --minus: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 8px 10px 16px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .title-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #0f172a;
+    }
+
+    .guide-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 4px 10px;
+      line-height: 1.2;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mode { background: #e2e8f0; color: #334155; }
+    .btn-mode.active { background: #1e293b; color: #ffffff; }
+    .btn-reset { background: #fee2e2; color: var(--danger); margin-left: 2px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.45fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .dist-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid,
+      .bottom-grid,
+      .dist-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--line);
+    }
+
+    .card-s1 { background: var(--s1-bg); border-color: var(--s1-border); }
+    .card-s2 { background: var(--s2-bg); border-color: var(--s2-border); }
+    .card-spml { background: var(--spml-bg); border-color: var(--spml-border); }
+    .card-dist { background: var(--dist-bg); border-color: var(--dist-border); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 800; }
+    .sub-guide { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+    .s1-color { color: var(--s1-accent); }
+    .s2-color { color: var(--s2-accent); }
+    .spml-color { color: var(--spml-accent); }
+    .dist-color { color: var(--dist-accent); }
+    .badge-total { font-size: 0.92rem; font-weight: 800; }
+
+    .sub-grid-s1 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 6px;
+    }
+
+    .sub-grid-s2 {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .sub-grid-s1,
+      .sub-grid-s2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-wrap {
+      background: #ffffff;
+      border-radius: 7px;
+      overflow-x: auto;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .sub-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .banner-s1-e { background: var(--s1-header); color: var(--s1-accent); }
+    .banner-s1-t { background: var(--s1-tray-header); color: var(--s1-tray-accent); }
+    .banner-s2-e { background: var(--s2-header); color: var(--s2-accent); }
+    .banner-s2-t { background: var(--s2-tray-header); color: var(--s2-tray-accent); }
+    .banner-dist { background: var(--dist-header); color: var(--dist-accent); }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    th, td {
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 5px 3px;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    th:last-child, td:last-child { border-right: none; }
+    th { background: #f8fafc; font-size: 0.82rem; font-weight: 800; color: #334155; }
+
+    .label-cell { font-weight: 700; background: #f8fafc; font-size: 0.82rem; }
+    .row-sum { font-weight: 800; background: #f8fafc; font-size: 1.05rem; color: #0f172a; }
+    .total-row td { background: #f1f5f9; font-weight: 800; font-size: 1.05rem; padding: 6px 3px; }
+    .grand-num { font-size: 1.15rem !important; font-weight: 900 !important; }
+
+    .multi-input {
+      width: 94%;
+      height: 31px;
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #ffffff;
+      padding: 0 3px;
+    }
+
+    .multi-input:focus {
+      outline: 2px solid #3b82f6;
+      border-color: transparent;
+      background: #eff6ff;
+    }
+
+    .hint-val {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #2563eb;
+      line-height: 1.15;
+      margin-top: 2px;
+      min-height: 12px;
+    }
+
+    .spml-code-input {
+      width: 94%;
+      height: 31px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      border: 1px solid #fcd34d;
+      border-radius: 5px;
+      background: #fffbeb;
+      color: #78350f;
+      text-transform: uppercase;
+      padding: 0 4px;
+    }
+
+    .spml-code-input:focus { outline: 2px solid #d97706; background: #ffffff; }
+
+    .spml-fixed-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 94%;
+      height: 31px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      border: 1px solid #f59e0b;
+      border-radius: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      user-select: none;
+    }
+
+    .menu-label-input {
+      width: 96%;
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      background: #ffffff;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: #1e293b;
+      padding: 2px 3px;
+    }
+
+    .menu-label-input:focus { outline: 2px solid #10b981; border-color: transparent; }
+
+    .summary-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .summary-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-bottom: 2px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .sum-s1 { background: var(--s1-bg); color: var(--s1-accent); }
+    .sum-s2 { background: var(--s2-bg); color: var(--s2-accent); }
+    .sum-spml { background: var(--spml-bg); color: var(--spml-accent); }
+
+    .dist-val { font-size: 1rem; font-weight: 800; color: #0f172a; line-height: 1.15; }
+    .diff-badge { display: block; font-size: 0.78rem; font-weight: 800; margin-top: 2px; line-height: 1.1; }
+    .diff-plus { color: var(--plus); }
+    .diff-minus { color: var(--minus); }
+    .diff-zero { color: #64748b; }
+
+    .g3-dist-input {
+      width: 88%;
+      height: 29px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid #c4b5fd;
+      border-radius: 5px;
+      background: #faf5ff;
+      color: #4c1d95;
+    }
+
+    .g3-dist-input:focus { outline: 2px solid #7c3aed; background: #ffffff; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1 class="title-line"><span aria-hidden="true">✈️</span><span>기내식 카운터</span></h1>
+    <span class="guide-pill">, 과 . 은 + 기능입니다 (예: 16,16 또는 16.16 → 32) · 오른쪽 점 세 개(⋮)를 누르면 화면 확대·축소 가능</span>
+  </div>
+  <div class="controls">
+    <button id="btn-2g" class="btn-mode active" onclick="setGalleyCount(2)">갤리 2개</button>
+    <button id="btn-3g" class="btn-mode" onclick="setGalleyCount(3)">갤리 3개</button>
+    <button class="btn-reset" onclick="resetAll()">초기화</button>
+  </div>
+</div>
+
+<div class="main-grid">
+  <div class="card card-s1">
+    <div class="card-header">
+      <span class="card-title s1-color">1st Service</span>
+      <span id="s1-badge" class="badge-total s1-color">Entree: 0 / Tray: 0</span>
+    </div>
+    <div class="sub-grid-s1">
+      <div class="table-wrap">
+        <div class="sub-banner banner-s1-e">
+          <span>Entree</span>
+          <span id="tot-s1-e-top">총 0</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>V</th>
+              <th>W</th>
+              <th>K</th>
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-s1-e"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>합계</td>
+              <td id="sub-s1-e1">0</td>
+              <td id="sub-s1-e2">0</td>
+              <td id="sub-s1-e3">0</td>
+              <td id="tot-s1-e" class="grand-num s1-color">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <div class="sub-banner banner-s1-t">
+          <span>Tray</span>
+          <span id="tot-s1-t-top">총 0</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>W</th>
+              <th>K</th>
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-s1-t"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>합계</td>
+              <td id="sub-s1-t1">0</td>
+              <td id="sub-s1-t2">0</td>
+              <td id="tot-s1-t" class="grand-num" style="color:var(--s1-tray-accent);">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-s2">
+    <div class="card-header">
+      <span class="card-title s2-color">2nd Service</span>
+      <span id="s2-badge" class="badge-total s2-color">Entree: 0 / Tray: 0</span>
+    </div>
+    <div class="sub-grid-s2">
+      <div class="table-wrap">
+        <div class="sub-banner banner-s2-e">
+          <span>Entree</span>
+          <span id="tot-s2-e-top">총 0</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th><input type="text" class="menu-label-input" id="lbl-s2-e1" value="K" onchange="saveLabels()"></th>
+              <th><input type="text" class="menu-label-input" id="lbl-s2-e2" value="W" onchange="saveLabels()"></th>
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-s2-e"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>합계</td>
+              <td id="sub-s2-e1">0</td>
+              <td id="sub-s2-e2">0</td>
+              <td id="tot-s2-e" class="grand-num s2-color">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <div class="sub-banner banner-s2-t">
+          <span>Tray</span>
+          <span id="tot-s2-t-top">총 0</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th><input type="text" class="menu-label-input" id="lbl-s2-t1" value="공통" onchange="saveLabels()"></th>
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-s2-t"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>합계</td>
+              <td id="sub-s2-t1">0</td>
+              <td id="tot-s2-t" class="grand-num" style="color:var(--s2-tray-accent);">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-grid">
+  <div class="card card-spml">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <span class="card-title spml-color">SPML (Special Meal)</span>
+        <span class="sub-guide">※ 메뉴명 옆에 탑재 예상 수량을 미리 적어두면 편리합니다 (예: VGML 3) · CREW는 고정(총합 제외) · 나머지 메뉴명 수정 가능 · 최대 20가지, 메뉴 입력 시 아래 칸 자동 생성</span>
+      </div>
+      <span id="spml-badge" class="badge-total spml-color">총합: 0</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%; background:var(--spml-header); color:var(--spml-accent);">구분</th>
+            <th style="background:var(--spml-header);">1st Entree</th>
+            <th style="background:var(--spml-header);">1st Tray</th>
+            <th style="background:var(--spml-header);">2nd Entree</th>
+            <th style="background:var(--spml-header);">2nd Tray</th>
+            <th style="background:var(--spml-header);">Snack</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-spml"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td>합계</td>
+            <td id="sub-sp-1" class="grand-num spml-color">0</td>
+            <td id="sub-sp-2">0</td>
+            <td id="sub-sp-3">0</td>
+            <td id="sub-sp-4">0</td>
+            <td id="sub-sp-5">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <div class="summary-title">전체 탑재량 요약</div>
+    <div class="summary-item sum-s1">
+      <span>1st (Entree / Tray)</span>
+      <span id="sum-box-s1">0 / 0</span>
+    </div>
+    <div class="summary-item sum-s2">
+      <span>2nd (Entree / Tray)</span>
+      <span id="sum-box-s2">0 / 0</span>
+    </div>
+    <div class="summary-item sum-spml">
+      <span>SPML 총합</span>
+      <span id="sum-box-spml">0</span>
+    </div>
+  </div>
+</div>
+
+<div class="card card-dist">
+  <div class="card-header">
+    <div class="card-title-wrap">
+      <span class="card-title dist-color">앞·뒤 갤리 식사 배분표</span>
+      <span class="sub-guide">※ 소수점 올림 앞 갤리(FWD) 배정 · 각 칸 아래는 현재 탑재 대비 과부족 (+ / -)</span>
+    </div>
+    <div class="controls">
+      <button id="btn-r44" class="btn-mode active" onclick="setRatioMode('4:4')">승무원 4 : 4</button>
+      <button id="btn-r43" class="btn-mode" onclick="setRatioMode('4:3')">승무원 4 : 3</button>
+    </div>
+  </div>
+
+  <div class="dist-grid">
+    <div class="table-wrap">
+      <div class="sub-banner banner-dist">
+        <span>1st Service 배분</span>
+        <span id="dist-s1-info">4 : 4</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:19%;">구분</th>
+            <th colspan="3">Entree</th>
+            <th colspan="2">Tray</th>
+            <th rowspan="2" style="width:14%;">합계</th>
+          </tr>
+          <tr>
+            <th>V</th>
+            <th>W</th>
+            <th>K</th>
+            <th>W</th>
+            <th>K</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-dist-s1"></tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <div class="sub-banner banner-dist">
+        <span>2nd Service 배분</span>
+        <span id="dist-s2-info">4 : 4</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:24%;">구분</th>
+            <th colspan="2">Entree</th>
+            <th>Tray</th>
+            <th rowspan="2" style="width:16%;">합계</th>
+          </tr>
+          <tr>
+            <th id="dist-lbl-s2-e1">K</th>
+            <th id="dist-lbl-s2-e2">W</th>
+            <th id="dist-lbl-s2-t1">공통</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-dist-s2"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_SPML_MENUS = [
+    'CREW', 'BBML', 'CHML1', 'CHML2', 'CHML3', 'VGML', 'FPML'
+  ];
+  const MAX_SPML_ROWS = 20;
+  let galleyCount = 2;
+  let spmlRowCount = DEFAULT_SPML_MENUS.length + 1;
+  let ratioMode = '4:4';
+  let mealRawData = {};
+  let g3DistOverride = {};
+
+  const groups = {
+    's1-e': ['s1-e1', 's1-e2', 's1-e3'],
+    's1-t': ['s1-t1', 's1-t2'],
+    's2-e': ['s2-e1', 's2-e2'],
+    's2-t': ['s2-t1']
+  };
+  const spmlCols = ['sp-1', 'sp-2', 'sp-3', 'sp-4', 'sp-5'];
+  const distS1Cols = ['s1-e1', 's1-e2', 's1-e3', 's1-t1', 's1-t2'];
+  const distS2Cols = ['s2-e1', 's2-e2', 's2-t1'];
+
+  function setupAutoUpdateSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && navigator.onLine) {
+            reg.update().catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
+  }
+
+  function init() {
+    const savedCount = localStorage.getItem('mc_v20_galleyCount');
+    if (savedCount) galleyCount = parseInt(savedCount, 10);
+
+    const savedRatio = localStorage.getItem('mc_v20_ratioMode');
+    if (savedRatio === '4:3' || savedRatio === '4:4') ratioMode = savedRatio;
+
+    const savedData = localStorage.getItem('mc_v20_rawData');
+    if (savedData) mealRawData = JSON.parse(savedData);
+
+    const savedOverride = localStorage.getItem('mc_v20_g3Override');
+    if (savedOverride) g3DistOverride = JSON.parse(savedOverride);
+
+    const savedLabels = localStorage.getItem('mc_v20_labels');
+    if (savedLabels) {
+      const labels = JSON.parse(savedLabels);
+      Object.keys(labels).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = labels[id];
+      });
+    }
+
+    let maxFilled = DEFAULT_SPML_MENUS.length;
+    Object.keys(mealRawData).forEach(k => {
+      const match = k.match(/^spml-(?:name-|r)(\d+)/);
+      if (match && String(mealRawData[k]).trim() !== '') {
+        maxFilled = Math.max(maxFilled, parseInt(match[1], 10));
+      }
+    });
+    spmlRowCount = Math.min(MAX_SPML_ROWS, maxFilled + 1);
+
+    updateButtons();
+    syncDistLabels();
+    renderAllTables();
+    calculateAll();
+    setupAutoUpdateSW();
+  }
+
+  function setGalleyCount(count) {
+    galleyCount = count;
+    localStorage.setItem('mc_v20_galleyCount', String(count));
+    updateButtons();
+    renderAllTables();
+    calculateAll();
+  }
+
+  function setRatioMode(mode) {
+    ratioMode = mode;
+    localStorage.setItem('mc_v20_ratioMode', mode);
+    updateButtons();
+    calculateAll();
+  }
+
+  function updateButtons() {
+    document.getElementById('btn-2g').classList.toggle('active', galleyCount === 2);
+    document.getElementById('btn-3g').classList.toggle('active', galleyCount === 3);
+    document.getElementById('btn-r44').classList.toggle('active', ratioMode === '4:4');
+    document.getElementById('btn-r43').classList.toggle('active', ratioMode === '4:3');
+    const ratioText = ratioMode === '4:4' ? '4 : 4' : '4 : 3';
+    document.getElementById('dist-s1-info').textContent = ratioText;
+    document.getElementById('dist-s2-info').textContent = ratioText;
+  }
+
+  function parseSum(str) {
+    if (!str) return 0;
+    const matches = String(str).match(/\d+/g);
+    if (!matches) return 0;
+    return matches.reduce((acc, num) => acc + parseInt(num, 10), 0);
+  }
+
+  function syncDistLabels() {
+    document.getElementById('dist-lbl-s2-e1').textContent = document.getElementById('lbl-s2-e1').value.trim() || 'K';
+    document.getElementById('dist-lbl-s2-e2').textContent = document.getElementById('lbl-s2-e2').value.trim() || 'W';
+    document.getElementById('dist-lbl-s2-t1').textContent = document.getElementById('lbl-s2-t1').value.trim() || '공통';
+  }
+
+  function saveLabels() {
+    const labels = {};
+    document.querySelectorAll('.menu-label-input').forEach(inp => {
+      labels[inp.id] = inp.value;
+    });
+    localStorage.setItem('mc_v20_labels', JSON.stringify(labels));
+    syncDistLabels();
+  }
+
+  function saveData() {
+    localStorage.setItem('mc_v20_rawData', JSON.stringify(mealRawData));
+  }
+
+  function saveG3Override() {
+    localStorage.setItem('mc_v20_g3Override', JSON.stringify(g3DistOverride));
+  }
+
+  function escapeAttr(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderAllTables() {
+    Object.keys(groups).forEach(groupKey => {
+      renderGalleyTable('tbody-' + groupKey, groupKey, groups[groupKey]);
+    });
+    renderSpmlTable();
+    renderDistTables();
+  }
+
+  function renderGalleyTable(tbodyId, groupKey, cols) {
+    const tbody = document.getElementById(tbodyId);
+    let html = '';
+    for (let g = 1; g <= galleyCount; g++) {
+      html += `<tr><td class="label-cell">Galley ${g}</td>`;
+      cols.forEach(col => {
+        const key = `g${g}-${col}`;
+        const rawVal = mealRawData[key] || '';
+        html += `<td><input type="text" inputmode="decimal" class="multi-input" id="inp-${key}" value="${escapeAttr(rawVal)}" placeholder="0" oninput="onInputVal('${key}', this.value)"><span class="hint-val" id="hint-${key}"></span></td>`;
+      });
+      html += `<td class="row-sum" id="rowsum-${groupKey}-g${g}">0</td></tr>`;
+    }
+    tbody.innerHTML = html;
+  }
+
+  function renderSpmlTable() {
+    const tbody = document.getElementById('tbody-spml');
+    tbody.innerHTML = '';
+    for (let r = 1; r <= spmlRowCount; r++) {
+      appendSpmlRow(tbody, r);
+    }
+  }
+
+  function appendSpmlRow(tbody, r) {
+    const tr = document.createElement('tr');
+    let html = '';
+    if (r === 1) {
+      html += `<td><span class="spml-fixed-label">CREW</span></td>`;
+    } else {
+      const nameKey = `spml-name-${r}`;
+      const defaultName = DEFAULT_SPML_MENUS[r - 1] || '';
+      const nameVal = Object.prototype.hasOwnProperty.call(mealRawData, nameKey)
+        ? mealRawData[nameKey]
+        : defaultName;
+      const placeholderText = r > DEFAULT_SPML_MENUS.length ? '메뉴 입력' : '예: VGML 3';
+      html += `<td><input type="text" class="spml-code-input" id="inp-${nameKey}" value="${escapeAttr(nameVal)}" placeholder="${placeholderText}" oninput="onSpmlNameInput(${r}, this.value)"></td>`;
+    }
+    spmlCols.forEach(col => {
+      const key = `spml-r${r}-${col}`;
+      const rawVal = mealRawData[key] || '';
+      html += `<td><input type="text" inputmode="decimal" class="multi-input" id="inp-${key}" value="${escapeAttr(rawVal)}" placeholder="0" oninput="onInputVal('${key}', this.value)"><span class="hint-val" id="hint-${key}" style="color:var(--spml-accent);"></span></td>`;
+    });
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  }
+
+  function onSpmlNameInput(rowIndex, val) {
+    if (rowIndex === 1) return;
+    mealRawData[`spml-name-${rowIndex}`] = val;
+    saveData();
+    if (rowIndex === spmlRowCount && val.trim() !== '' && spmlRowCount < MAX_SPML_ROWS) {
+      spmlRowCount++;
+      appendSpmlRow(document.getElementById('tbody-spml'), spmlRowCount);
+    }
+  }
+
+  function onInputVal(key, val) {
+    mealRawData[key] = val;
+    saveData();
+    calculateAll();
+  }
+
+  function onG3DistInput(col, val) {
+    g3DistOverride[col] = val;
+    saveG3Override();
+    calculateAll();
+  }
+
+  function renderDistTables() {
+    renderSingleDistTable('tbody-dist-s1', 's1', distS1Cols);
+    renderSingleDistTable('tbody-dist-s2', 's2', distS2Cols);
+  }
+
+  function renderSingleDistTable(tbodyId, prefix, cols) {
+    const tbody = document.getElementById(tbodyId);
+    let html = '';
+
+    if (galleyCount === 3) {
+      html += `<tr><td class="label-cell" style="color:#5b21b6;">Galley 3</td>`;
+      cols.forEach(col => {
+        const val = g3DistOverride[col] !== undefined ? g3DistOverride[col] : '';
+        html += `<td><input type="text" inputmode="decimal" class="g3-dist-input" id="dist-g3-${col}" value="${escapeAttr(val)}" placeholder="자동" oninput="onG3DistInput('${col}', this.value)"></td>`;
+      });
+      html += `<td class="row-sum" id="dist-${prefix}-g3-sum">0</td></tr>`;
+
+      html += `<tr><td class="label-cell">배분 잔여</td>`;
+      cols.forEach(col => {
+        html += `<td id="dist-rem-${col}" style="font-weight:800; color:#475569;">0</td>`;
+      });
+      html += `<td class="row-sum" id="dist-${prefix}-rem-sum">0</td></tr>`;
+    }
+
+    html += `<tr><td class="label-cell">앞 갤리 (FWD)</td>`;
+    cols.forEach(col => {
+      html += `<td><span class="dist-val" id="dist-fwd-${col}">0</span><span class="diff-badge diff-zero" id="diff-fwd-${col}">0</span></td>`;
+    });
+    html += `<td class="row-sum"><span class="dist-val" id="dist-${prefix}-fwd-sum">0</span><span class="diff-badge diff-zero" id="diff-${prefix}-fwd-sum">0</span></td></tr>`;
+
+    html += `<tr><td class="label-cell">뒤 갤리 (AFT)</td>`;
+    cols.forEach(col => {
+      html += `<td><span class="dist-val" id="dist-aft-${col}">0</span><span class="diff-badge diff-zero" id="diff-aft-${col}">0</span></td>`;
+    });
+    html += `<td class="row-sum"><span class="dist-val" id="dist-${prefix}-aft-sum">0</span><span class="diff-badge diff-zero" id="diff-${prefix}-aft-sum">0</span></td></tr>`;
+
+    tbody.innerHTML = html;
+  }
+
+  function formatDiff(el, diff) {
+    if (!el) return;
+    el.classList.remove('diff-plus', 'diff-minus', 'diff-zero');
+    if (diff > 0) {
+      el.textContent = `+${diff}`;
+      el.classList.add('diff-plus');
+    } else if (diff < 0) {
+      el.textContent = String(diff);
+      el.classList.add('diff-minus');
+    } else {
+      el.textContent = '0';
+      el.classList.add('diff-zero');
+    }
+  }
+
+  function splitByRatio(total) {
+    const clean = Math.max(0, total);
+    const fwdShare = ratioMode === '4:3' ? (4 / 7) : 0.5;
+    const fwd = Math.ceil(clean * fwdShare);
+    const aft = Math.max(0, clean - fwd);
+    return { fwd, aft };
+  }
+
+  function calculateAll() {
+    const groupTotals = {};
+    const colTotals = {};
+
+    Object.keys(groups).forEach(groupKey => {
+      const cols = groups[groupKey];
+      let grandTotal = 0;
+
+      cols.forEach(col => {
+        let colSum = 0;
+        for (let g = 1; g <= galleyCount; g++) {
+          const key = `g${g}-${col}`;
+          const raw = mealRawData[key] || '';
+          const val = parseSum(raw);
+          const hintEl = document.getElementById(`hint-${key}`);
+          if (hintEl) {
+            const nums = String(raw).match(/\d+/g);
+            hintEl.textContent = (nums && nums.length > 1) ? `= ${val}` : '';
+          }
+          colSum += val;
+        }
+        colTotals[col] = colSum;
+        document.getElementById(`sub-${col}`).textContent = colSum;
+        grandTotal += colSum;
+      });
+
+      for (let g = 1; g <= galleyCount; g++) {
+        let rowSum = 0;
+        cols.forEach(col => {
+          rowSum += parseSum(mealRawData[`g${g}-${col}`] || '');
+        });
+        const cell = document.getElementById(`rowsum-${groupKey}-g${g}`);
+        if (cell) cell.textContent = rowSum;
+      }
+
+      groupTotals[groupKey] = grandTotal;
+    });
+
+    const spmlColTotals = {};
+    spmlCols.forEach(col => {
+      let colSum = 0;
+      for (let r = 1; r <= spmlRowCount; r++) {
+        const key = `spml-r${r}-${col}`;
+        const raw = mealRawData[key] || '';
+        const val = parseSum(raw);
+        const hintEl = document.getElementById(`hint-${key}`);
+        if (hintEl) {
+          const nums = String(raw).match(/\d+/g);
+          hintEl.textContent = (nums && nums.length > 1) ? `= ${val}` : '';
+        }
+        if (r !== 1) {
+          colSum += val;
+        }
+      }
+      spmlColTotals[col] = colSum;
+      document.getElementById(`sub-${col}`).textContent = colSum;
+    });
+
+    const spmlTotal = spmlColTotals['sp-1'] || 0;
+
+    document.getElementById('tot-s1-e').textContent = groupTotals['s1-e'];
+    document.getElementById('tot-s1-e-top').textContent = `총 ${groupTotals['s1-e']}`;
+    document.getElementById('tot-s1-t').textContent = groupTotals['s1-t'];
+    document.getElementById('tot-s1-t-top').textContent = `총 ${groupTotals['s1-t']}`;
+    document.getElementById('s1-badge').textContent = `Entree: ${groupTotals['s1-e']} / Tray: ${groupTotals['s1-t']}`;
+
+    document.getElementById('tot-s2-e').textContent = groupTotals['s2-e'];
+    document.getElementById('tot-s2-e-top').textContent = `총 ${groupTotals['s2-e']}`;
+    document.getElementById('tot-s2-t').textContent = groupTotals['s2-t'];
+    document.getElementById('tot-s2-t-top').textContent = `총 ${groupTotals['s2-t']}`;
+    document.getElementById('s2-badge').textContent = `Entree: ${groupTotals['s2-e']} / Tray: ${groupTotals['s2-t']}`;
+
+    document.getElementById('spml-badge').textContent = `총합: ${spmlTotal}`;
+    document.getElementById('sum-box-s1').textContent = `${groupTotals['s1-e']} / ${groupTotals['s1-t']}`;
+    document.getElementById('sum-box-s2').textContent = `${groupTotals['s2-e']} / ${groupTotals['s2-t']}`;
+    document.getElementById('sum-box-spml').textContent = spmlTotal;
+
+    updateDistSection('s1', distS1Cols, colTotals);
+    updateDistSection('s2', distS2Cols, colTotals);
+  }
+
+  function updateDistSection(prefix, cols, colTotals) {
+    let g3Sum = 0;
+    let remSum = 0;
+    let fwdSum = 0;
+    let aftSum = 0;
+    let fwdDiffSum = 0;
+    let aftDiffSum = 0;
+
+    cols.forEach(col => {
+      const total = colTotals[col] || 0;
+      let g3Val = 0;
+      if (galleyCount === 3) {
+        const overrideRaw = g3DistOverride[col];
+        if (overrideRaw !== undefined && String(overrideRaw).trim() !== '') {
+          g3Val = parseSum(overrideRaw);
+        } else {
+          g3Val = parseSum(mealRawData[`g3-${col}`] || '');
+        }
+      }
+      const rem = Math.max(0, total - g3Val);
+      const { fwd, aft } = splitByRatio(rem);
+
+      const curFwd = parseSum(mealRawData[`g1-${col}`] || '');
+      const curAft = parseSum(mealRawData[`g2-${col}`] || '');
+      const diffFwd = curFwd - fwd;
+      const diffAft = curAft - aft;
+
+      if (galleyCount === 3) {
+        const remEl = document.getElementById(`dist-rem-${col}`);
+        if (remEl) remEl.textContent = rem;
+      }
+
+      document.getElementById(`dist-fwd-${col}`).textContent = fwd;
+      document.getElementById(`dist-aft-${col}`).textContent = aft;
+      formatDiff(document.getElementById(`diff-fwd-${col}`), diffFwd);
+      formatDiff(document.getElementById(`diff-aft-${col}`), diffAft);
+
+      g3Sum += g3Val;
+      remSum += rem;
+      fwdSum += fwd;
+      aftSum += aft;
+      fwdDiffSum += diffFwd;
+      aftDiffSum += diffAft;
+    });
+
+    if (galleyCount === 3) {
+      document.getElementById(`dist-${prefix}-g3-sum`).textContent = g3Sum;
+      document.getElementById(`dist-${prefix}-rem-sum`).textContent = remSum;
+    }
+    document.getElementById(`dist-${prefix}-fwd-sum`).textContent = fwdSum;
+    document.getElementById(`dist-${prefix}-aft-sum`).textContent = aftSum;
+    formatDiff(document.getElementById(`diff-${prefix}-fwd-sum`), fwdDiffSum);
+    formatDiff(document.getElementById(`diff-${prefix}-aft-sum`), aftDiffSum);
+  }
+
+  function resetAll() {
+    if (confirm('모든 입력 내용을 초기화하시겠습니까?')) {
+      mealRawData = {};
+      g3DistOverride = {};
+      spmlRowCount = DEFAULT_SPML_MENUS.length + 1;
+      saveData();
+      saveG3Override();
+      renderAllTables();
+      calculateAll();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
